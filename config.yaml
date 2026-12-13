@@ -22,7 +22,7 @@ bars:
       # recolours the theme when the wallpaper changes; Alt+B grows the wallpaper picker on the screen under the pointer;
       # the welcome guide shows on the first start and the notes of each new version after an update
       center:
-        - FrameDashboard
+        - FrameKiyan
         - FrameWallpaperSync
         - FrameWallpapers
         - FrameWelcome

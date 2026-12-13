@@ -1,3 +1,24 @@
+# YASB üst şeridi ve Kiyan
+
+Windows 11 masaüstümdeki YASB kurulumu. [AshbornXS/yasbelestia](https://github.com/AshbornXS/yasbelestia) temasının (MIT) üzerine
+kendi değişikliklerim eklenmiş hâlidir; özgün README aşağıda durur.
+
+**Özgün temadan farkları**
+
+- Bütün ekranlarda siyah çerçeve; görev çubuğu, sistem tepsisi, durum, güç ve saat alt kenarda. Simgeler sürüklenerek sıralanır.
+- Üst şeride gelince dashboard yerine [Kiyan](https://github.com/kutsaltotem/kiyan) paneli, gelinen ekranda açılır
+  (`widgets/FrameKiyan`). Eski dashboard dosyaları durur ama yüklenmez.
+- Notlar ve görevler sol üstte. Ses ve parlaklık sol kenarın ortasında: dururken görünmez, gelince kenardan animasyonla çıkar.
+
+**Kiyan bağlantısı:** şerit `~/.config/kiyan/panel-istek.txt` dosyasına `kimlik|unix-ms|x,y` yazar; Kiyan 300 ms'den yeni isteği görüp
+paneli o noktadaki ekranda açar. Kiyan kapalıyken ya da F10 ile gizliyken hiçbir şey açılmaz.
+
+**Kurulum:** YASB 3.0 gerekir. Klasörün içeriğini `%USERPROFILE%\.config\yasb` içine koyup `yasbc reload` çalıştır.
+
+**Özgün temayı güncelleme:** `git fetch upstream`, sonra `git merge upstream/main`. Temayı YASB'ın içinden güncellemek bu değişiklikleri ezebilir.
+
+---
+
 <div align="center">
 
 <img src=".github/screenshots/logo.gif" alt="yasbelestia" width="520">

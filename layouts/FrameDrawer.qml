@@ -31,7 +31,7 @@ PopupWindow {
     default property alias contents: holder.data
     property bool pinned: false
     readonly property bool shown: visible && !exit.running
-    readonly property bool hovered: panelHover.hovered
+    readonly property bool hovered: panelHover.hovered || edgeHover.hovered
 
     property real reveal: 0
     property real contentsShown: 0
@@ -105,7 +105,7 @@ PopupWindow {
         if (vertical) {
             drawer.width = across
             drawer.height = along
-            drawer.x = edge === "left" ? Math.round(origin.x + bar.width) : Math.round(origin.x) - across
+            drawer.x = edge === "left" ? Math.round(origin.x + (bar.handle ? 0 : bar.width)) : Math.round(origin.x) - across
             drawer.y = Math.round(origin.y + start)
         } else {
             drawer.width = along
@@ -199,7 +199,7 @@ PopupWindow {
 
         interval: drawer.closeDelay
         onTriggered: {
-            if (!drawer.pinned && !drawer.keepOpen && !panelHover.hovered)
+            if (!drawer.pinned && !drawer.keepOpen && !drawer.hovered)
                 drawer.close()
         }
     }
@@ -275,6 +275,22 @@ PopupWindow {
 
             PathSvg {
                 path: drawer.outline()
+            }
+        }
+    }
+
+    // Over a bar that is only a stretch to hover, the panel's window covers that stretch: keep it held from the first
+    // frame, before the body has grown under the pointer
+    Item {
+        width: drawer.bar.handle ? drawer.bar.width : 0
+        height: parent.height
+
+        HoverHandler {
+            id: edgeHover
+
+            onHoveredChanged: {
+                if (!hovered)
+                    drawer.release()
             }
         }
     }

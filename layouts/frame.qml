@@ -25,6 +25,10 @@ Bar {
     // How far the window reaches past the bar's inner edge for the corners
     readonly property real edgeRadius: vertical ? frameWidth + cornerSpan : 0
 
+    // The left bar is only a stretch to hover, not a border of the frame: it draws nothing, and the panel grows out of
+    // the screen's edge over it (FrameDrawer.place).
+    readonly property bool handle: edge === "left"
+
     // YASB's right-click menu with Material Symbols icons
     contextMenu: Component {
         FrameMenu {}
@@ -78,8 +82,8 @@ Bar {
     // Keep bar.color available to themed drawers. Only paint the frame itself black.
     readonly property color edgeInk: "#000000"
     gradient: Gradient {
-        GradientStop { position: 0; color: frame.edgeInk }
-        GradientStop { position: 1; color: frame.edgeInk }
+        GradientStop { position: 0; color: frame.handle ? "transparent" : frame.edgeInk }
+        GradientStop { position: 1; color: frame.handle ? "transparent" : frame.edgeInk }
     }
     radius: 0
     padding: edge === "top" || edge === "left" ? 0 : 12
@@ -103,7 +107,7 @@ Bar {
     Shape {
         parent: frame
         anchors.fill: parent
-        visible: frame.vertical
+        visible: frame.vertical && !frame.handle
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
