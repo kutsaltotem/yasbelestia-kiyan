@@ -21,6 +21,20 @@ RowLayout {
     required property var dashboard
     readonly property var forecast: dashboard.services.forecast
     readonly property var power: dashboard.services.power
+
+    // Resolve User at runtime so older YASB builds can still load this page.
+    property var profile: null
+    Component.onCompleted: {
+        if (power && "userName" in power)
+            return
+        try {
+            profile = Qt.createQmlObject("import Yasb; User {}", page, "OverviewUser")
+        } catch (error) {
+            console.warn("Overview: User service unavailable, using legacy profile")
+        }
+    }
+    readonly property string profileName: String(profile?.name || power?.userName || "").trim() || qsTr("User")
+    readonly property url profilePicture: profile?.picture || power?.avatar || ""
     readonly property var player: dashboard.services.player
     readonly property var claudeUsage: dashboard.services.claudeUsage
     readonly property var monitors: dashboard.services.monitors
@@ -172,7 +186,7 @@ RowLayout {
 
                         Label {
                             anchors.centerIn: parent
-                            text: power.userName.charAt(0).toUpperCase()
+                            text: page.profileName.charAt(0).toUpperCase()
                             color: dashboard.textOnAccentColor
                             font.pixelSize: 34
                             font.weight: 600
@@ -184,7 +198,7 @@ RowLayout {
 
                         anchors.fill: parent
                         visible: false
-                        source: power.avatar
+                        source: page.profilePicture
                         sourceSize: Qt.size(192, 192)
                         fillMode: Image.PreserveAspectCrop
                     }
@@ -214,7 +228,7 @@ RowLayout {
 
                     Repeater {
                         model: [
-                            { glyph: "person", text: power.userName },
+                            { glyph: "person", text: page.profileName },
                             { glyph: "desktop_windows", text: "Windows" },
                             { glyph: "grid_view", text: dashboard.windowManager },
                             { glyph: "timer", text: dashboard.uptimeText(power.uptime) }

@@ -5,25 +5,25 @@ import Yasb.Themes
 // Material You roles like Caelestia's: surfaces for the frame and cards, primary for the accent.
 Theme {
     colors {
-        text: "#e2e2e2"
-        textSecondary: "#c6c6c6"
-        textTertiary: Qt.alpha("#c6c6c6", 0.7)
-        textDisabled: Qt.alpha("#e2e2e2", 0.38)
-        textOnAccent: "#1b1b1b"
-        background: "#131313"
-        backgroundSecondary: "#1b1b1b"
-        card: "#1f1f1f"
-        cardBorder: "#474747"
-        border: "#474747"
-        divider: Qt.alpha("#474747", 0.6)
-        hover: Qt.alpha("#e2e2e2", 0.08)
-        pressed: Qt.alpha("#e2e2e2", 0.12)
-        selected: Qt.alpha("#e2e2e2", 0.1)
-        control: "#2a2a2a"
-        controlHover: "#353535"
-        controlPressed: "#1f1f1f"
-        controlBorder: Qt.alpha("#474747", 0.5)
-        accent: "#ffffff"
+        text: "#e4e2e3"
+        textSecondary: "#c8c6c7"
+        textTertiary: Qt.alpha("#c8c6c7", 0.7)
+        textDisabled: Qt.alpha("#e4e2e3", 0.38)
+        textOnAccent: "#28313b"
+        background: "#131314"
+        backgroundSecondary: "#1b1c1d"
+        card: "#1f2021"
+        cardBorder: "#474748"
+        border: "#474748"
+        divider: Qt.alpha("#474748", 0.6)
+        hover: Qt.alpha("#e4e2e3", 0.08)
+        pressed: Qt.alpha("#e4e2e3", 0.12)
+        selected: Qt.alpha("#e4e2e3", 0.1)
+        control: "#2a2a2b"
+        controlHover: "#343536"
+        controlPressed: "#1f2021"
+        controlBorder: Qt.alpha("#474748", 0.5)
+        accent: "#bec7d4"
         success: "#78e278"
         warning: "#eccf79"
         critical: "#ffb4ab"

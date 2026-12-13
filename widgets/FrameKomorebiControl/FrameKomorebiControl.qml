@@ -196,7 +196,7 @@ Item {
         "UltrawideVerticalStack", "Columns", "Rows", "Grid", "Scrolling"]
 
     function run(args: list<string>) {
-        command.command = ["komorebic", ...args]
+        command.command = ["C:/Program Files/komorebi/bin/komorebic.exe", ...args]
         command.run()
     }
 
@@ -204,9 +204,9 @@ Item {
     // reloads the old komorebi.ahk and komorebi.ps1. Start waits for the old process to end, for up to 10 seconds
     function restart() {
         command.command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-            `komorebic ${stopArgs.join(" ")}; $i = 0; `
+            `& 'C:/Program Files/komorebi/bin/komorebic.exe' ${stopArgs.join(" ")}; $i = 0; `
             + "while ((Get-Process komorebi -ErrorAction SilentlyContinue) -and $i++ -lt 50) { Start-Sleep -Milliseconds 200 }; "
-            + `komorebic ${startArgs.join(" ")}`]
+            + `& 'C:/Program Files/komorebi/bin/komorebic.exe' ${startArgs.join(" ")}`]
         command.run()
     }
 
@@ -626,7 +626,7 @@ Item {
     Process {
         id: versionCheck
 
-        command: ["komorebic", "--version"]
+        command: ["C:/Program Files/komorebi/bin/komorebic.exe", "--version"]
         onOutputChanged: control.version = output.split("\n")[0].trim()
     }
 

@@ -24,7 +24,7 @@ Item {
     property string shortTimeFormat: Qt.locale().timeFormat(Locale.ShortFormat)
     property font timeFont
     timeFont.family: theme.bar.font.family
-    timeFont.pixelSize: 13
+    timeFont.pixelSize: bar.vertical ? 13 : 15
     timeFont.weight: 600
     property font popupFont
     popupFont.family: theme.popup.font.family
@@ -208,17 +208,17 @@ Item {
     property int pillWidth: 38
     property int pillPadding: 10
 
-    implicitWidth: Math.max(pillWidth, time.implicitWidth + 8)
-    implicitHeight: time.implicitHeight + 2 * pillPadding
+    implicitWidth: Math.max(pillWidth, time.implicitWidth + (bar.vertical ? 8 : 20))
+    implicitHeight: bar.vertical ? time.implicitHeight + 2 * pillPadding : 38
 
     Component.onCompleted: refresh()
 
     // Centered at its own width: the bar can make the widget wider than the pill
     Rectangle {
         anchors.centerIn: parent
-        width: Math.max(clock.pillWidth, time.implicitWidth + 8)
-        height: parent.height
-        radius: width / 2
+        width: Math.max(clock.pillWidth, time.implicitWidth + (bar.vertical ? 8 : 20))
+        height: clock.bar.vertical ? parent.height : 38
+        radius: Math.min(width, height) / 2
         color: clock.pillColor
     }
 
@@ -234,7 +234,7 @@ Item {
         anchors.centerIn: parent
 
         Repeater {
-            model: clock.use24Hour ? ["HH", "mm"] : ["hh AP", "mm", "AP"]
+            model: !clock.bar.vertical ? [clock.use24Hour ? "HH:mm" : "hh:mm AP"] : clock.use24Hour ? ["HH", "mm"] : ["hh AP", "mm", "AP"]
 
             delegate: Text {
                 required property string modelData

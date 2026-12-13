@@ -8,7 +8,7 @@ import Yasb.Bar
 import Yasb.Themes
 import "../../layouts"
 
-// Notes and tasks in a panel that grows out of the right end of the top bar while the pointer rests there. They are
+// Notes and tasks in a panel that grows out of the left end of the top bar while the pointer rests there. They are
 // kept by NotesStore and TodoStore, from the amnweb.notes and amnweb.todo addons, in the theme's data folder, and the Todo store's
 // reminders toast tasks due today or tomorrow once a day. Clicking in the panel keeps it open for typing; Escape or a
 // click elsewhere closes it.
@@ -201,7 +201,9 @@ Item {
         id: drawer
 
         bar: notes.bar
-        align: "end"
+        align: "start"
+        endMargin: 0
+        fillet: 0
         keepOpen: zoneHover.hovered
         title: "Frame Notes"
         onShownChanged: {

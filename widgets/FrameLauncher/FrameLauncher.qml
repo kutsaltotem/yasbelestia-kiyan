@@ -23,7 +23,7 @@ Item {
     // Set in the welcome guide's settings
     property string hotkey: ThemeSettings.launcherHotkey
     // Length of the stretch in the middle of the bar that opens it, in pixels; whether resting there opens it too
-    property int zoneLength: 300
+    property int zoneLength: bar.vertical ? 300 : 34
     property bool openOnHover: ThemeSettings.launcherOnHover
     property int iconSize: 28
     // The theme's actions after ":", run through matugen/apply.ps1
@@ -97,7 +97,14 @@ Item {
     descriptionFont.family: theme.popup.font.family
     descriptionFont.pixelSize: 11
 
-    // The bar hides widgets with no size, so the launcher takes the stretch that opens it; nothing is drawn there
+    Text {
+        anchors.centerIn: parent
+        visible: !launcher.bar.vertical
+        font.family: launcher.theme.bar.iconFont.family
+        font.pixelSize: 23
+        color: launcher.theme.colors.accent
+        text: "apps"
+    }
     implicitWidth: bar.vertical ? bar.width : zoneLength
     implicitHeight: bar.vertical ? zoneLength : bar.height
 

@@ -8,31 +8,10 @@ bars:
   # borders' thickness matches frameWidth in frame.qml. Widgets with a popout show it in a panel
   # that grows out of the bar on hover (layouts/Popout.qml). Hotkeys act on one screen, and notification cards,
   # the volume pop-up and the wallpaper colours come from the main screen only, so nothing happens twice.
-  frame-left:
-    layout: frame
-    screens:
-      - primary
-    edge: left
-    thickness: 48
-    always_on_top: true
-    hide_on_fullscreen: true
-    reserve_space: true
-    widgets:
-      top:
-        - FrameKomorebiControl
-        - FrameKomorebi
-        - FrameTaskbar
-      center:
-        - FrameActiveWindow
-      bottom:
-        - FrameSystray
-        - FrameStatus
-        - FramePowerMenu
-        - FrameClock
   frame-top:
     layout: frame
     screens:
-      - primary
+      - "*"
     edge: top
     thickness: 10
     always_on_top: true
@@ -47,13 +26,13 @@ bars:
         - FrameWallpaperSync
         - FrameWallpapers
         - FrameWelcome
-      # Hovering its right end grows notes and tasks down out of it
-      right:
+      # Hovering its left end grows notes and tasks down out of it
+      left:
         - FrameNotes
   frame-right:
     layout: frame
     screens:
-      - primary
+      - "*"
     edge: right
     thickness: 10
     always_on_top: true
@@ -61,25 +40,45 @@ bars:
     reserve_space: true
     widgets:
       # Caelestia's right-hand panels, each grown out of this bar: new notifications pop out of its upper end,
-      # hovering its middle shows the volume and brightness, its lower end the utilities; Alt+Shift+U the
+      # its lower end shows the utilities; Alt+Shift+U the
       # session menu
       top:
         - FrameToasts
       center:
-        - FrameOsd
         - FrameSession
       bottom:
         - FrameUtilities
+  frame-left:
+    layout: frame
+    screens:
+      - "*"
+    edge: left
+    thickness: 10
+    length: 200
+    always_on_top: true
+    hide_on_fullscreen: true
+    reserve_space: false
+    widgets:
+      center:
+        - FrameOsd
   frame-bottom:
     layout: frame
     screens:
-      - primary
+      - "*"
     edge: bottom
-    thickness: 10
+    thickness: 48
     always_on_top: true
     hide_on_fullscreen: true
     reserve_space: true
     widgets:
-      # Takes no room; Alt+Space or a click on this bar's middle grows the launcher up out of it
+      left:
+        - FrameKomorebiControl
+        - FrameKomorebi
       center:
         - FrameLauncher
+        - FrameTaskbar
+      right:
+        - FrameSystray
+        - FrameStatus
+        - FramePowerMenu
+        - FrameClock

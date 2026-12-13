@@ -5,10 +5,11 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Yasb
 import Yasb.Bar
+import Yasb.Common
 import Yasb.Themes
 import "../FrameWelcome"
 
-// A taskbar for the frame: the pinned apps and the open windows of this screen, on every
+// A taskbar for the frame: the pinned apps and the open windows of all screens, on every
 // workspace, one icon per app, loose on the bar. A dot toward the screen's edge marks an app with windows, and a
 // longer one in the accent colour the app in front. Resting the pointer on an icon shows its windows, live, in the bar's shared panel (Popout.qml, via
 // `popoutParts` in frame.qml); click one there to switch to it. Click an icon to switch to its window (again to
@@ -21,10 +22,12 @@ Item {
     required property BarBase bar
     readonly property Theme theme: bar.theme
 
-    property bool on: ThemeSettings.taskbar
-    property int iconSize: 16
+    property bool ready: false
+    Timer { interval: 1600; running: true; onTriggered: taskbar.ready = true }
+    property bool on: ready && ThemeSettings.taskbar
+    property int iconSize: vertical ? 16 : 22
     // Room for each icon, and between them, in pixels
-    property int itemSize: 26
+    property int itemSize: vertical ? 26 : 32
     property int spacing: 8
     // Width of the window previews in the panel; their height follows each window's shape
     property int previewWidth: 280
@@ -49,6 +52,7 @@ Item {
     readonly property bool shown: on && apps.apps.length > 0
     // Each icon has its own panel
     readonly property var popoutParts: {
+        if (taskbar.dragging) return []
         const parts = []
         for (let i = 0; i < list.children.length; i++) {
             if (list.children[i].popout)
@@ -84,10 +88,90 @@ Item {
     TaskbarApps {
         id: apps
 
-        screenName: taskbar.bar?.screenName ?? ""
+        screenName: "" // Share open windows across all monitors.
         // komorebi cloaks the windows of the other workspaces; they stay listed
         onlyVisible: false
         ignoreProcesses: taskbar.ignoreProcesses
+    }
+
+    // Shared presentation order only. Pins and window membership belong to TaskbarApps.
+    readonly property DataFolder orderFolder: DataFolder {}
+    readonly property string orderFile: orderFolder.file("group-order.json")
+    property string lastSaved: ""
+    property var ranks: []
+    readonly property var ordered: {
+        const groups = apps.apps
+        if (!ranks.length) return groups
+        const byKey = new Map(groups.map(a => [Qt.md5(a.id), a]))
+        const result = []
+        for (const key of ranks) {
+            if (byKey.has(key)) {
+                result.push(byKey.get(key))
+                byKey.delete(key)
+            }
+        }
+        return result.concat(Array.from(byKey.values()))
+    }
+
+    function readOrder() {
+        if (!orderFile || dragging || !FileStore.exists(orderFile)) return
+        const raw = FileStore.read(orderFile)
+        if (!raw || raw === lastSaved) return
+        try {
+            const keys = JSON.parse(raw)
+            if (Array.isArray(keys) && keys.every(k => typeof k === "string")) {
+                lastSaved = raw
+                ranks = keys
+            }
+        } catch (e) { /* retry if a write was in progress */ }
+    }
+    Component.onCompleted: readOrder()
+    // Separate bar instances can be hosted in different QML engines.
+    Timer {
+        interval: 750
+        running: taskbar.shown && !taskbar.dragging
+        repeat: true
+        onTriggered: taskbar.readOrder()
+    }
+
+    readonly property int pitch: itemSize + spacing
+    property string movingId: ""
+    property int origin: -1
+    property real travel: 0
+    readonly property bool dragging: movingId !== ""
+    readonly property int destination: Math.max(0, Math.min(ordered.length - 1,
+        origin + Math.round(travel / pitch)))
+    function offset(i: int): real {
+        if (!dragging) return 0
+        if (i === origin) return travel
+        if (i > origin && i <= destination) return -pitch
+        if (i < origin && i >= destination) return pitch
+        return 0
+    }
+    function startMove(x: real) {
+        const i = Math.floor(x / pitch)
+        if (i < 0 || i >= ordered.length || x - i * pitch >= itemSize) return
+        origin = i
+        travel = 0
+        movingId = ordered[i].id
+        if (bar.popout) bar.popout.hoveredWidget = null
+    }
+    function finishMove(commit: bool) {
+        if (!dragging) return
+        const keys = ordered.map(a => Qt.md5(a.id))
+        const from = origin, to = destination
+        const valid = ordered[from]?.id === movingId
+        movingId = ""
+        origin = -1
+        travel = 0
+        if (!commit || !valid || from === to || !orderFile) return
+        keys.splice(to, 0, keys.splice(from, 1)[0])
+        const raw = JSON.stringify(keys)
+        FileStore.write(orderFile, raw)
+        if (FileStore.read(orderFile) === raw) {
+            lastSaved = raw
+            ranks = keys
+        } else console.warn("FrameTaskbar: could not save group order")
     }
 
     Flow {
@@ -97,13 +181,47 @@ Item {
         flow: taskbar.vertical ? Flow.TopToBottom : Flow.LeftToRight
         spacing: taskbar.spacing
 
+        DragHandler {
+            id: reorder
+            target: null
+            enabled: !taskbar.vertical && taskbar.ordered.length > 1
+            acceptedButtons: Qt.LeftButton
+            yAxis.enabled: false
+            property real initialX: 0
+            onGrabChanged: (transition, point) => {
+                if (transition === PointerDevice.GrabExclusive) {
+                    initialX = centroid.pressPosition.x
+                    taskbar.startMove(initialX)
+                    taskbar.travel = point.position.x - initialX
+                } else if (transition === PointerDevice.UngrabExclusive) {
+                    taskbar.travel = point.position.x - initialX
+                    taskbar.finishMove(point.position.y >= -10 && point.position.y <= list.height + 10)
+                } else if (transition === PointerDevice.CancelGrabExclusive) {
+                    taskbar.finishMove(false)
+                }
+            }
+            onCentroidChanged: if (active && taskbar.dragging)
+                taskbar.travel = centroid.position.x - initialX
+        }
+
         Repeater {
-            model: taskbar.shown ? apps.apps : []
+            model: taskbar.shown ? taskbar.ordered : []
 
             delegate: AbstractButton {
                 id: button
 
                 required property var modelData
+                required property int index
+                readonly property bool moving: taskbar.dragging && index === taskbar.origin
+                z: moving ? 2 : 0
+                opacity: moving ? 0.85 : 1
+                transform: Translate {
+                    x: taskbar.offset(button.index)
+                    Behavior on x {
+                        enabled: taskbar.dragging && !button.moving
+                        NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                    }
+                }
                 readonly property var windows: modelData.windows
                 readonly property bool active: windows.some(window => window.active)
                 readonly property bool flashing: windows.some(window => window.flashing)

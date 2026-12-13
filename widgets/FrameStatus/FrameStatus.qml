@@ -495,9 +495,10 @@ Item {
         radius: width / 2
         color: statusIcons.pillColor
 
-        Column {
+        Grid {
             id: column
 
+            columns: statusIcons.bar.vertical ? 1 : 5
             anchors.centerIn: parent
 
             Part {

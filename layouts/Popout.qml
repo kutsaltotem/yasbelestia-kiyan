@@ -479,7 +479,7 @@ PopupWindow {
             }
 
             ShapePath {
-                fillColor: popout.bar.color
+                fillColor: popout.edge === "bottom" ? popout.bar.theme.colors.background : popout.bar.color
                 strokeWidth: -1
 
                 PathSvg {

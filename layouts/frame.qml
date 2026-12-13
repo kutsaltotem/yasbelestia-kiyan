@@ -74,9 +74,15 @@ Bar {
             + `C ${x + s * ease} ${h - t} ${x} ${h - t - ease} ${x} ${h - t - span} L ${hidden} ${h - t - span} Z`
     }
 
-    color: theme.colors.background
+    color: edge === "bottom" ? "#000000" : theme.colors.background
+    // Keep bar.color available to themed drawers. Only paint the frame itself black.
+    readonly property color edgeInk: "#000000"
+    gradient: Gradient {
+        GradientStop { position: 0; color: frame.edgeInk }
+        GradientStop { position: 1; color: frame.edgeInk }
+    }
     radius: 0
-    padding: 12
+    padding: edge === "top" || edge === "left" ? 0 : 12
     spacing: 14
 
     Component.onDestruction: popout.hide()
@@ -101,7 +107,7 @@ Bar {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: frame.color
+            fillColor: frame.edgeInk
             strokeWidth: -1
 
             PathSvg {
