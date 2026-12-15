@@ -27,7 +27,7 @@ Item {
     property string source: ThemeSettings.wallpaperSource
     // folders: the folders to show; none means your Pictures folder. The guide's settings pick one
     property list<string> folders: ThemeSettings.wallpaperFolder !== "" ? [ThemeSettings.wallpaperFolder] : []
-    // folders: transition before a wallpaper is set: circle, slide_top, diamond, split or "" for none
+    // folders: transition before a wallpaper is set: circle, circle_top, diamond, split, zoom, hyperspeed, sweep or "" for none
     property string animation: "circle"
     // wallpaperengine: where it is installed, and the playlist to show (every wallpaper until it exists)
     property string engine: "C:/Program Files (x86)/Steam/steamapps/common/wallpaper_engine"
@@ -164,7 +164,7 @@ Item {
         id: library
 
         folders: wallpapers.folders
-        animation: wallpapers.animation
+        transition: wallpapers.animation
         onImagesChanged: if (!wallpapers.engineMode) wallpapers.readCurrent()
         onCurrentChanged: if (!wallpapers.engineMode) wallpapers.readCurrent()
     }
